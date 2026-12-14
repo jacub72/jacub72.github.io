@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YAKUP</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Cormorant+Garamond:ital,wght@1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0b;--ink:#f2f0ec;--mut:#9a968f;--line:#2a2a2d;--acc:#e8e2d6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:hidden}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.hide{display:none!important}
+.brand{font-weight:700;letter-spacing:.6em;font-size:15px;text-transform:uppercase;padding-left:.6em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- Kilit / kurulum ekranı ---------- */
+#lock{position:fixed;inset:0;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(80% 60% at 50% 110%,#2a1d12 0,transparent 60%),radial-gradient(60% 50% at 50% -10%,#14202b 0,transparent 60%),#070708}
+#lock .box{width:min(400px,100%);text-align:center}
+#lock .brand{display:block;margin-bottom:56px}
+#lock h1{font-family:"Archivo Black",sans-serif;font-size:clamp(48px,12vw,84px);line-height:.95;margin:0 0 28px;
+  background:linear-gradient(180deg,#fff 0,#bdbdbd 45%,#6b6b6b 55%,#e9e9e9 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.field{width:100%;padding:14px 18px;border:1px solid #3a3a3e;border-radius:999px;background:rgba(255,255,255,.04);text-align:center;letter-spacing:.15em;min-height:50px}
+.field:focus{border-color:var(--acc);outline:none}
+.pill{display:inline-flex;align-items:center;gap:14px;border:1px solid rgba(255,255,255,.75);background:rgba(0,0,0,.25);
+  border-radius:999px;padding:10px 22px;font-weight:700;letter-spacing:.3em;font-size:13px;min-height:44px;transition:background .25s,color .25s}
+.pill::before{content:"";width:28px;height:1px;background:currentColor}
+.pill:hover{background:#fff;color:#000}
+#lock .pill{margin-top:18px}
+.err{color:#ff8a7a;font-size:14px;min-height:22px;margin-top:12px}
+#setup{text-align:left}
+#setup h2{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:40px;margin:0 0 6px;text-align:center}
+#setup p{color:var(--mut);font-size:14px;margin:0 0 18px;text-align:center}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+.in{width:100%;padding:11px 14px;border:1px solid #3a3a3e;border-radius:10px;background:rgba(255,255,255,.04);min-height:46px}
+.in:focus{border-color:var(--acc);outline:none}
+select.in option{background:#111}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+
+/* ---------- Ana ekran: ikiye bölünmüş ---------- */
+#home{position:fixed;inset:0;display:flex}
+.half{position:relative;flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:13vh;cursor:pointer;transition:flex .6s cubic-bezier(.2,.7,.2,1);border:0;background:none;color:inherit;text-align:center}
+.half .bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:transform 1.2s cubic-bezier(.2,.7,.2,1),filter .6s}
+.half::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.8) 100%);pointer-events:none}
+.half>*:not(.bg){position:relative;z-index:1}
+#home:hover .half .bg{filter:brightness(.55)}
+#home .half:hover{flex:1.25}
+#home .half:hover .bg{transform:scale(1.05);filter:brightness(1)}
+.t-game{font-family:"Archivo Black",sans-serif;font-size:clamp(56px,10vw,150px);line-height:.9;margin:0 0 26px;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fff 0,#d6d6d6 40%,#5c5c5c 52%,#f4f4f4 70%,#9a9a9a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 18px rgba(0,0,0,.6))}
+.t-shop{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:clamp(56px,9vw,136px);line-height:.9;margin:0 0 26px;
+  color:#e6dccb;text-shadow:0 6px 24px rgba(0,0,0,.7)}
+.half .pill{pointer-events:none}
+.bg-game{background:
+  radial-gradient(40% 30% at 30% 30%,rgba(0,220,255,.35),transparent 70%),
+  radial-gradient(35% 30% at 75% 45%,rgba(255,40,150,.35),transparent 70%),
+  linear-gradient(transparent 60%,rgba(0,0,0,.9)),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 60px),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 1px,transparent 1px 60px),
+  linear-gradient(160deg,#0c1424,#06070c)}
+.bg-shop{background:
+  radial-gradient(50% 35% at 50% 18%,rgba(255,190,110,.35),transparent 70%),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 23px,rgba(255,255,255,.03) 23px 25px,transparent 25px 47px),
+  linear-gradient(180deg,#3b2414,#1c110a 70%,#0d0805)}
+.divider{position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.08);z-index:2;pointer-events:none}
+#home .brand{position:absolute;top:26px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none}
+#home .pick{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;font-size:11px;letter-spacing:.45em;font-weight:700;color:#cfcac2;pointer-events:none;white-space:nowrap}
+.tools{position:fixed;top:16px;right:16px;z-index:20;display:flex;gap:8px}
+.ic{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);backdrop-filter:blur(6px);display:grid;place-items:center;font-size:20px;line-height:1}
+.ic:hover{background:#fff;color:#000}
+@media(max-width:700px){
+  #home{flex-direction:column}
+  .half{padding-bottom:7vh}
+  .divider{left:0;right:0;top:50%;bottom:auto;width:auto;height:1px}
+  #home .brand{top:20px}
+  .tools{top:auto;bottom:16px}
+  #home .pick{display:none}
+}
+
+/* ---------- Bölüm ekranı ---------- */
+#sec{min-height:100vh}
+.hero{position:relative;height:42vh;min-height:260px;display:flex;align-items:flex-end;padding:0 clamp(16px,4vw,56px) 34px;overflow:hidden}
+.hero .bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:brightness(.6)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(10,10,11,1))}
+.hero>*:not(.bg){position:relative;z-index:1}
+.hero h1{margin:0}
+.back{position:fixed;top:16px;left:16px;z-index:20}
+.wrap{max-width:1240px;margin:0 auto;padding:10px clamp(16px,4vw,56px) 80px}
+.count{color:var(--mut);font-size:13px;letter-spacing:.3em;font-weight:700;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.card{position:relative;border-radius:14px;overflow:hidden;background:#141416;border:1px solid var(--line);transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:#55524c}
+.card .go{display:block;width:100%;border:0;padding:0;background:none;text-align:left}
+.thumb{aspect-ratio:16/10;background-size:cover;background-position:center;display:grid;place-items:center;font-family:"Archivo Black",sans-serif;font-size:44px;color:rgba(255,255,255,.18)}
+.card .txt{padding:14px 16px 16px}
+.card h3{margin:0 0 4px;font-size:18px}
+.card p{margin:0;color:var(--mut);font-size:14px}
+.card .act{position:absolute;top:10px;right:10px;display:flex;gap:6px;opacity:0;transition:opacity .2s}
+.card:hover .act,.card:focus-within .act{opacity:1}
+@media(hover:none){.card .act{opacity:1}}
+.act button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.7);font-size:15px}
+.act button:hover{background:#fff;color:#000}
+.empty{border:1px dashed #3a3a3e;border-radius:14px;padding:40px 20px;text-align:center;color:var(--mut)}
+
+/* ---------- Pencereler ---------- */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px}
+.panel{width:min(480px,100%);max-height:92vh;overflow:auto;background:#131315;border:1px solid var(--line);border-radius:18px;padding:24px}
+.panel h2{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;font-size:34px;margin:0 0 4px}
+.btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn{flex:1;border-radius:10px;padding:12px 16px;min-height:46px;font-weight:600;border:1px solid #3a3a3e;background:transparent}
+.btn.main{background:var(--acc);color:#000;border-color:var(--acc)}
+.btn:disabled{opacity:.5;cursor:wait}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.prog{font-size:14px;color:var(--acc);min-height:20px;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:#fff;color:#000;padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#play{position:fixed;inset:0;z-index:90;background:#000}
+#play iframe{width:100%;height:100%;border:0}
+#play .ic{position:absolute;top:12px;right:12px}
+</style>
+</head>
+<body>
+
+<!-- Kilit ekranı -->
+<section id="lock">
+  <div class="box">
+    <span class="brand" id="lockBrand">YAKUP</span>
+    <form id="loginForm">
+      <h1>GİRİŞ</h1>
+      <input class="field" id="pw" type="password" placeholder="ŞİFRE" autocomplete="current-password" required>
+      <div><button class="pill" type="submit">GİR</button></div>
+      <div class="err" id="loginErr"></div>
+    </form>
+    <form id="setup" class="hide">
+      <h2>İlk kurulum</h2>
+      <p>Bu ekran sadece bir kez çıkar.</p>
+      <div class="row2">
+        <div><label for="sOwner">GitHub kullanıcı adı</label><input class="in" id="sOwner" required></div>
+        <div><label for="sRepo">Depo (repo) adı</label><input class="in" id="sRepo" required></div>
+      </div>
+      <label for="sTok">GitHub token</label><input class="in" id="sTok" type="password" placeholder="github_pat_..." required>
+      <label for="sPw">Site şifresi (en az 10 karakter)</label><input class="in" id="sPw" type="password" minlength="10" autocomplete="new-password" required>
+      <label for="sPw2">Şifre tekrar</label><input class="in" id="sPw2" type="password" minlength="10" autocomplete="new-password" required>
+      <div class="btns"><button class="btn main" id="sBtn" type="submit">Kur</button></div>
+      <div class="err" id="setupErr"></div>
+    </form>
+  </div>
+</section>
+
+<!-- Ana ekran -->
+<section id="home" class="hide">
+  <span class="brand" id="homeBrand">YAKUP</span>
+  <button class="half" data-cat="oyun" aria-label="Oyunlar">
+    <div class="bg bg-game" id="bgOyun"></div>
+    <h2 class="t-game">OYUNLAR</h2>
+    <span class="pill">GİR</span>
+  </button>
+  <div class="divider"></div>
+  <button class="half" data-cat="atolye" aria-label="Atölye">
+    <div class="bg bg-shop" id="bgAtolye"></div>
+    <h2 class="t-shop">Atölye</h2>
+    <span class="pill">GİR</span>
+  </button>
+  <span class="pick">BÖLÜMÜNÜ SEÇ</span>
+</section>
+
+<!-- Bölüm ekranı -->
+<section id="sec" class="hide">
+  <button class="ic back" id="backBtn" aria-label="Geri">←</button>
+  <div class="hero"><div class="bg" id="secBg"></div><h1 id="secTitle"></h1></div>
+  <div class="wrap">
+    <p class="count" id="secCount"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<div class="tools hide" id="tools">
+  <button class="ic" id="addBtn" aria-label="Program yükle" title="Program yükle">+</button>
+  <button class="ic" id="setBtn" aria-label="Ayarlar" title="Ayarlar">⚙</button>
+</div>
+
+<!-- Yükleme penceresi -->
+<div class="modal hide" id="upModal">
+  <form class="panel" id="upForm">
+    <h2 id="upTitle">Program yükle</h2>
+    <label for="uName">Adı</label><input class="in" id="uName" required maxlength="60">
+    <label for="uDesc">Kısa açıklama</label><input class="in" id="uDesc" maxlength="120">
+    <label for="uCat">Bölüm</label>
+    <select class="in" id="uCat"><option value="oyun">Oyunlar</option><option value="atolye">Atölye</option></select>
+    <label for="uFile">HTML dosyası</label><input class="in" id="uFile" type="file" accept=".html,.htm,text/html">
+    <label for="uThumb">Kapak resmi (isteğe bağlı)</label><input class="in" id="uThumb" type="file" accept="image/*">
+    <p class="note" id="uNote">Program tek bir HTML dosyası olmalı. Dosya şifrelenerek GitHub'a yüklenir.</p>
+    <div class="prog" id="uProg"></div>
+    <div class="btns"><button class="btn" type="button" data-close>Vazgeç</button><button class="btn main" id="uBtn" type="submit">Yükle</button></div>
+  </form>
+</div>
+
+<!-- Ayarlar penceresi -->
+<div class="modal hide" id="setModal">
+  <form class="panel" id="setForm">
+    <h2>Ayarlar</h2>
+    <label for="tName">Site adı</label><input class="in" id="tName" maxlength="24">
+    <label for="cOyun">Oyunlar arka plan fotoğrafı</label><input class="in" id="cOyun" type="file" accept="image/*">
+    <label for="cAtolye">Atölye arka plan fotoğrafı</label><input class="in" id="cAtolye" type="file" accept="image/*">
+    <p class="note">Dikey, karanlık tonlu fotoğraflar en iyi görünür.</p>
+    <div class="prog" id="sProg"></div>
+    <div class="btns"><button class="btn" type="button" id="logout">Çıkış yap</button><button class="btn" type="button" data-close>Kapat</button><button class="btn main" id="tBtn" type="submit">Kaydet</button></div>
+  </form>
+</div>
+
+<div id="play" class="hide"><iframe id="playFrame" title="Program"></iframe><button class="ic" id="playClose" aria-label="Kapat">×</button></div>
+<div id="toast" class="hide"></div>
+
+<script>
+{
+/* ============ Yardımcılar ============ */
+const $=id=>document.getElementById(id);
+const te=new TextEncoder(),td=new TextDecoder();
+const show=(el,on=true)=>el.classList.toggle('hide',!on);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let toastT;
+const toast=m=>{$('toast').textContent=m;show($('toast'));clearTimeout(toastT);toastT=setTimeout(()=>show($('toast'),false),3200)};
+
+/* ============ Şifreleme (AES-GCM + PBKDF2) ============ */
+async function deriveKey(pw,salt){
+  const base=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function seal(key,u8){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,u8));
+  const o=new Uint8Array(12+c.length);o.set(iv);o.set(c,12);return o;
+}
+async function unseal(key,u8){
+  return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8.slice(0,12)},key,u8.slice(12)));
+}
+
+/* ============ GitHub ============ */
+const S={cfg:null,key:null,token:null,data:{title:'YAKUP',covers:{},items:[]},cat:null,edit:null};
+function api(path,opt={}){
+  const {owner,repo}=S.cfg;
+  return fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${path}`,{
+    cache:'no-store',...opt,
+    headers:{Authorization:'Bearer '+S.token,Accept:'application/vnd.github+json',...(opt.headers||{})}
+  });
+}
+async function ghErr(r){let m='';try{m=(await r.json()).message}catch(e){}return new Error(`GitHub hatası ${r.status}${m?': '+m:''}`)}
+async function getSha(path){
+  const r=await api(`${path}?ref=${S.cfg.branch}`);
+  if(r.status===404)return null;
+  if(!r.ok)throw await ghErr(r);
+  return (await r.json()).sha;
+}
+async function putFile(path,u8,msg){
+  const sha=await getSha(path);
+  const body={message:msg,content:b64(u8),branch:S.cfg.branch};
+  if(sha)body.sha=sha;
+  const r=await api(path,{method:'PUT',body:JSON.stringify(body)});
+  if(!r.ok)throw await ghErr(r);
+}
+async function delFile(path,msg){
+  const sha=await getSha(path);if(!sha)return;
+  const r=await api(path,{method:'DELETE',body:JSON.stringify({message:msg,sha,branch:S.cfg.branch})});
+  if(!r.ok)throw await ghErr(r);
+}
+async function readFile(path){
+  const r=await api(`${path}?ref=${S.cfg.branch}`,{headers:{Accept:'application/vnd.github.raw'}});
+  if(r.status===404)return null;
+  if(!r.ok)throw await ghErr(r);
+  return new Uint8Array(await r.arrayBuffer());
+}
+const LIST='vault/list.bin';
+async function saveData(){await putFile(LIST,await seal(S.key,te.encode(JSON.stringify(S.data))),'Liste güncellendi')}
+async function loadData(){
+  const u8=await readFile(LIST);
+  if(u8){const d=JSON.parse(td.decode(await unseal(S.key,u8)));S.data={title:'YAKUP',covers:{},items:[],...d}}
+}
+
+/* ============ Açılış ============ */
+async function boot(){
+  let cfg=null;
+  try{const r=await fetch('config.json',{cache:'no-store'});if(r.ok)cfg=await r.json()}catch(e){}
+  if(!cfg){
+    // Kurulum modu: adres kullanıcı.github.io/repo ise alanları doldur
+    show($('loginForm'),false);show($('setup'));
+    const host=location.hostname.split('.');
+    if(location.hostname.endsWith('github.io')){
+      $('sOwner').value=host[0];
+      const seg=location.pathname.split('/').filter(Boolean)[0];
+      $('sRepo').value=seg&&!seg.includes('.')?seg:location.hostname;
+    }
+    return;
+  }
+  S.cfg=cfg;
+  let saved=null;try{saved=sessionStorage.getItem('pw')}catch(e){}
+  if(saved){try{await unlock(saved);return}catch(e){}}
+  $('pw').focus();
+}
+async function unlock(pw){
+  const key=await deriveKey(pw,unb64(S.cfg.salt));
+  let token;
+  try{token=td.decode(await unseal(key,unb64(S.cfg.tok)))}catch(e){throw new Error('Şifre yanlış')}
+  S.key=key;S.token=token;
+  await loadData();
+  try{sessionStorage.setItem('pw',pw)}catch(e){}
+  enter();
+}
+function enter(){
+  show($('lock'),false);show($('tools'));
+  paintHome();
+  const h=location.hash.slice(1);
+  if(h==='oyun'||h==='atolye')openSec(h);else{show($('home'))}
+}
+
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginErr').textContent='Açılıyor…';
+  try{await unlock($('pw').value);$('loginErr').textContent=''}
+  catch(err){$('loginErr').textContent=err.message;$('pw').select()}
+});
+
+$('setup').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const out=$('setupErr');
+  if($('sPw').value!==$('sPw2').value){out.textContent='Şifreler aynı değil';return}
+  $('sBtn').disabled=true;out.textContent='Kuruluyor…';
+  try{
+    const salt=crypto.getRandomValues(new Uint8Array(16));
+    const key=await deriveKey($('sPw').value,salt);
+    const token=$('sTok').value.trim();
+    S.cfg={v:1,owner:$('sOwner').value.trim(),repo:$('sRepo').value.trim(),branch:'main',salt:b64(salt),tok:''};
+    S.token=token;S.key=key;
+    // Depoya erişim var mı?
+    const t=await fetch(`https://api.github.com/repos/${S.cfg.owner}/${S.cfg.repo}`,{headers:{Authorization:'Bearer '+token}});
+    if(!t.ok)throw new Error('Depoya ulaşılamadı: kullanıcı adı, repo adı ya da token yanlış');
+    S.cfg.branch=(await t.json()).default_branch||'main';
+    S.cfg.tok=b64(await seal(key,te.encode(token)));
+    await putFile('config.json',te.encode(JSON.stringify(S.cfg,null,1)),'Site kuruldu');
+    await saveData();
+    try{sessionStorage.setItem('pw',$('sPw').value)}catch(e){}
+    out.textContent='';enter();toast('Kurulum tamam! Artık + ile program yükleyebilirsin.');
+  }catch(err){out.textContent=err.message}
+  $('sBtn').disabled=false;
+});
+
+/* ============ Ekranlar ============ */
+const CAT={oyun:{t:'OYUNLAR',cls:'t-game',bg:'bg-game'},atolye:{t:'Atölye',cls:'t-shop',bg:'bg-shop'}};
+function setBg(el,cat){
+  const img=S.data.covers[cat];
+  el.className='bg '+(img?'':CAT[cat].bg);
+  el.style.backgroundImage=img?`url("${img}")`:'';
+}
+function paintHome(){
+  const t=S.data.title||'YAKUP';
+  $('homeBrand').textContent=t;$('lockBrand').textContent=t;document.title=t;
+  setBg($('bgOyun'),'oyun');setBg($('bgAtolye'),'atolye');
+}
+function openSec(cat){
+  S.cat=cat;
+  show($('home'),false);show($('sec'));window.scrollTo(0,0);
+  $('secTitle').className=CAT[cat].cls;$('secTitle').textContent=CAT[cat].t;
+  setBg($('secBg'),cat);$('secBg').style.filter='brightness(.6)';
+  if(location.hash!=='#'+cat)history.replaceState(null,'','#'+cat);
+  renderGrid();
+}
+function goHome(){
+  S.cat=null;show($('sec'),false);show($('home'));
+  history.replaceState(null,'',location.pathname);
+}
+function renderGrid(){
+  const items=S.data.items.filter(i=>i.cat===S.cat).sort((a,b)=>b.date-a.date);
+  $('secCount').textContent=items.length+' PROGRAM';
+  $('grid').innerHTML=items.length?items.map(i=>`
+    <div class="card">
+      <button class="go" data-open="${esc(i.id)}">
+        <div class="thumb" style="${i.thumb?`background-image:url('${esc(i.thumb)}')`:''}">${i.thumb?'':esc(i.name.slice(0,1).toUpperCase())}</div>
+        <div class="txt"><h3>${esc(i.name)}</h3><p>${esc(i.desc||'')}</p></div>
+      </button>
+      <div class="act"><button data-edit="${esc(i.id)}" aria-label="Düzenle" title="Düzenle">✎</button><button data-del="${esc(i.id)}" aria-label="Sil" title="Sil">🗑</button></div>
+    </div>`).join('')
+    :`<div class="empty">Bu bölümde henüz program yok.<br>Sağ üstteki <b>+</b> ile yükle.</div>`;
+}
+
+document.querySelectorAll('.half').forEach(h=>h.addEventListener('click',()=>openSec(h.dataset.cat)));
+$('backBtn').addEventListener('click',goHome);
+
+/* ============ Program açma ============ */
+async function launch(id){
+  const w=window.open('','_blank');
+  if(w)w.document.write('<body style="background:#000;color:#aaa;font:16px sans-serif;display:grid;place-items:center;height:100vh;margin:0">Açılıyor…</body>');
+  try{
+    const u8=await readFile(`vault/${id}.bin`);
+    if(!u8)throw new Error('Dosya bulunamadı');
+    const html=td.decode(await unseal(S.key,u8));
+    if(w&&!w.closed){w.document.open();w.document.write(html);w.document.close()}
+    else{$('playFrame').srcdoc=html;show($('play'))}
+  }catch(err){if(w)w.close();toast(err.message)}
+}
+$('playClose').addEventListener('click',()=>{show($('play'),false);$('playFrame').srcdoc=''});
+
+$('grid').addEventListener('click',async e=>{
+  const o=e.target.closest('[data-open]'),ed=e.target.closest('[data-edit]'),d=e.target.closest('[data-del]');
+  if(o)launch(o.dataset.open);
+  if(ed)openUpload(S.data.items.find(i=>i.id===ed.dataset.edit));
+  if(d){
+    const it=S.data.items.find(i=>i.id===d.dataset.del);
+    if(!it||!window.confirm(`"${it.name}" silinsin mi? Geri alınamaz.`))return;
+    toast('Siliniyor…');
+    try{
+      await delFile(`vault/${it.id}.bin`,'Program silindi: '+it.name);
+      S.data.items=S.data.items.filter(i=>i!==it);
+      await saveData();renderGrid();toast('Silindi');
+    }catch(err){toast(err.message)}
+  }
+});
+
+/* ============ Resim küçültme ============ */
+function resize(file,max,q){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const s=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement('canvas');
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',q));
+    };
+    img.onerror=()=>rej(new Error('Resim okunamadı'));
+    img.src=URL.createObjectURL(file);
+  });
+}
+
+/* ============ Yükleme ============ */
+function openUpload(it=null){
+  S.edit=it;
+  $('upForm').reset();$('uProg').textContent='';
+  $('upTitle').textContent=it?'Programı düzenle':'Program yükle';
+  $('uBtn').textContent=it?'Kaydet':'Yükle';
+  $('uFile').required=!it;
+  $('uNote').textContent=it?'Dosyayı değiştirmek istemiyorsan HTML alanını boş bırak.':'Program tek bir HTML dosyası olmalı. Dosya şifrelenerek GitHub\'a yüklenir.';
+  if(it){$('uName').value=it.name;$('uDesc').value=it.desc||'';$('uCat').value=it.cat}
+  else $('uCat').value=S.cat||'oyun';
+  show($('upModal'));$('uName').focus();
+}
+$('addBtn').addEventListener('click',()=>openUpload());
+$('upForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p=$('uProg'),btn=$('uBtn');btn.disabled=true;
+  try{
+    const it=S.edit||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:Date.now()};
+    const f=$('uFile').files[0],th=$('uThumb').files[0];
+    if(f){
+      p.textContent='Dosya şifreleniyor…';
+      const enc=await seal(S.key,new Uint8Array(await f.arrayBuffer()));
+      p.textContent='GitHub\'a yükleniyor…';
+      await putFile(`vault/${it.id}.bin`,enc,'Program yüklendi: '+$('uName').value);
+      it.size=f.size;
+    }
+    if(th)it.thumb=await resize(th,700,.78);
+    it.name=$('uName').value.trim();it.desc=$('uDesc').value.trim();it.cat=$('uCat').value;
+    if(!S.edit)S.data.items.push(it);
+    p.textContent='Liste kaydediliyor…';
+    await saveData();
+    show($('upModal'),false);toast(S.edit?'Kaydedildi':'Yüklendi!');
+    openSec(it.cat);
+  }catch(err){p.textContent=err.message}
+  btn.disabled=false;
+});
+
+/* ============ Ayarlar ============ */
+$('setBtn').addEventListener('click',()=>{$('setForm').reset();$('tName').value=S.data.title||'';$('sProg').textContent='';show($('setModal'))});
+$('setForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const p=$('sProg');$('tBtn').disabled=true;
+  try{
+    S.data.title=$('tName').value.trim()||'YAKUP';
+    for(const [id,cat] of [['cOyun','oyun'],['cAtolye','atolye']]){
+      const f=$(id).files[0];if(f){p.textContent='Fotoğraf hazırlanıyor…';S.data.covers[cat]=await resize(f,1600,.8)}
+    }
+    p.textContent='Kaydediliyor…';await saveData();
+    paintHome();if(S.cat)openSec(S.cat);
+    show($('setModal'),false);toast('Kaydedildi');
+  }catch(err){p.textContent=err.message}
+  $('tBtn').disabled=false;
+});
+$('logout').addEventListener('click',()=>{try{sessionStorage.removeItem('pw')}catch(e){}location.href=location.pathname});
+
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.modal').classList.add('hide')));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.add('hide')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.add('hide'))});
+
+boot();
+}
+</script>
+</body>
+</html>
