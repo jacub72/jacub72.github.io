@@ -41,6 +41,9 @@ label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
 .in{width:100%;padding:11px 14px;border:1px solid #3a3a3e;border-radius:10px;background:rgba(255,255,255,.04);min-height:46px}
 .in:focus{border-color:var(--acc);outline:none}
 select.in option{background:#111}
+.show{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font-size:14px;color:var(--mut);cursor:pointer}
+.show input{width:18px;height:18px;accent-color:var(--acc)}
+#setup .show{justify-content:flex-start}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 
 /* ---------- Ana ekran: ikiye bölünmüş ---------- */
@@ -135,6 +138,7 @@ select.in option{background:#111}
     <form id="loginForm">
       <h1>GİRİŞ</h1>
       <input class="field" id="pw" type="password" placeholder="ŞİFRE" autocomplete="current-password" required>
+      <label class="show"><input type="checkbox" id="pwShow"> Şifreyi göster</label>
       <div><button class="pill" type="submit">GİR</button></div>
       <div class="err" id="loginErr"></div>
     </form>
@@ -146,8 +150,9 @@ select.in option{background:#111}
         <div><label for="sRepo">Depo (repo) adı</label><input class="in" id="sRepo" required></div>
       </div>
       <label for="sTok">GitHub token</label><input class="in" id="sTok" type="password" placeholder="github_pat_..." required>
-      <label for="sPw">Site şifresi (en az 10 karakter)</label><input class="in" id="sPw" type="password" minlength="10" autocomplete="new-password" required>
-      <label for="sPw2">Şifre tekrar</label><input class="in" id="sPw2" type="password" minlength="10" autocomplete="new-password" required>
+      <label for="sPw">Site şifresi</label><input class="in" id="sPw" type="password" autocomplete="new-password" required>
+      <label for="sPw2">Şifre tekrar</label><input class="in" id="sPw2" type="password" autocomplete="new-password" required>
+      <label class="show"><input type="checkbox" id="sShow"> Şifreyi göster</label>
       <div class="btns"><button class="btn main" id="sBtn" type="submit">Kur</button></div>
       <div class="err" id="setupErr"></div>
     </form>
@@ -288,7 +293,18 @@ async function loadData(){
 /* ============ Açılış ============ */
 async function boot(){
   let cfg=null;
-  try{const r=await fetch('config.json',{cache:'no-store'});if(r.ok)cfg=await r.json()}catch(e){}
+  // config.json'u GitHub API'den taze oku (Pages önbelleği eski dosyayı gösterebiliyor)
+  const hn=location.hostname;
+  if(hn.endsWith('github.io')){
+    const owner=hn.split('.')[0],seg=location.pathname.split('/').filter(Boolean)[0];
+    const repo=seg&&!seg.includes('.')?seg:hn;
+    try{
+      const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/config.json?t=${Date.now()}`,{cache:'no-store',headers:{Accept:'application/vnd.github.raw'}});
+      if(r.ok)cfg=await r.json();
+      else if(r.status===404)cfg=false;
+    }catch(e){}
+  }
+  if(cfg===null){try{const r=await fetch('config.json?t='+Date.now(),{cache:'no-store'});if(r.ok)cfg=await r.json()}catch(e){}}
   if(!cfg){
     // Kurulum modu: adres kullanıcı.github.io/repo ise alanları doldur
     show($('loginForm'),false);show($('setup'));
@@ -496,6 +512,9 @@ $('logout').addEventListener('click',()=>{try{sessionStorage.removeItem('pw')}ca
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('.modal').classList.add('hide')));
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.add('hide')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.classList.add('hide'))});
+
+$('pwShow').addEventListener('change',e=>{$('pw').type=e.target.checked?'text':'password'});
+$('sShow').addEventListener('change',e=>{$('sPw').type=$('sPw2').type=e.target.checked?'text':'password'});
 
 boot();
 }
